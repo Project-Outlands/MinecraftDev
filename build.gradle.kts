@@ -312,6 +312,14 @@ tasks.prepareTestSandbox {
     }
 }
 
+if (providers.systemProperty("os.name").get().startsWith("Windows", ignoreCase = true)) {
+    (sandboxTestTasks + tasks.prepareTestSandbox).forEach { sandbox ->
+        sandbox.configure {
+            disabledPlugins.add("com.intellij.platform.daemon")
+        }
+    }
+}
+
 val cleanTestSandboxForks = tasks.register("cleanTestSandboxForks", Delete::class) {
     description = "Delete all test fork sandboxes"
     doFirst {
