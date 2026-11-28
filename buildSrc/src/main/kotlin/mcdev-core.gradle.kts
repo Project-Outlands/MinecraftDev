@@ -34,16 +34,11 @@ plugins {
     id("net.neoforged.licenser")
 }
 
-val ideaVersionName = project.property("ideaVersionName") as String
-val coreVersion = project.property("coreVersion") as String
-val buildNumber = project.findProperty("buildNumber") as String?
+val ideaVersionName: String by project
+val coreVersion: String by project
 
 version = "$ideaVersionName-$coreVersion"
 
-// Build numbers are used for nightlies
-if (buildNumber != null) {
-    version = "$version-nightly+$buildNumber"
-}
 if (System.getenv("CI") != "true") {
     version = "$version-local"
 }
@@ -69,7 +64,7 @@ kotlin {
         languageVersion = KotlinVersion.KOTLIN_2_2
         apiVersion = KotlinVersion.KOTLIN_2_2
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
-        freeCompilerArgs = listOf("-Xjdk-release=21")
+        freeCompilerArgs = listOf("-Xjdk-release=21", "-Xallow-contracts-on-more-functions")
         optIn.add("kotlin.contracts.ExperimentalContracts")
     }
 }
