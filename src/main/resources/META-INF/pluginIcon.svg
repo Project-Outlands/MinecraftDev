@@ -18,6 +18,20 @@
    inkscape:version="0.92.1 r">
   <defs
      id="defs2">
+    <radialGradient id="floating-background" cx="50%" cy="47%" r="74%">
+      <stop stop-color="#2d1536" />
+      <stop offset=".63" stop-color="#28122f" />
+      <stop offset="1" stop-color="#200e29" />
+    </radialGradient>
+    <linearGradient id="floating-ivory" x1="10%" y1="0%" x2="85%" y2="100%">
+      <stop stop-color="#ffecd8" />
+      <stop offset=".55" stop-color="#fce6d2" />
+      <stop offset="1" stop-color="#fae4cf" />
+    </linearGradient>
+    <linearGradient id="floating-lavender" x1="0%" x2="100%">
+      <stop stop-color="#c58bcc" />
+      <stop offset="1" stop-color="#b675c0" />
+    </linearGradient>
     <clipPath
        clipPathUnits="userSpaceOnUse"
        id="clipPath4571">
@@ -73,7 +87,7 @@
      inkscape:label="Corners"
      transform="translate(-42.525053,-86.02524)">
     <path
-       style="opacity:1;fill:#3c4d5c;fill-opacity:1;stroke:none;stroke-width:0.92220473;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="opacity:1;fill:url(#floating-lavender);fill-opacity:1;stroke:none;stroke-width:0.92220473;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        d="m 160.72461,325.13477 v 117.18359 l 23.125,-23.125 v -70.93359 h 70.93359 l 23.125,-23.125 z m 355.06641,0 23.125,23.125 h 70.93359 v 70.93359 l 23.125,23.125 V 325.13477 Z m -355.06641,355.0664 v 117.1836 H 277.9082 l -23.125,-23.125 h -70.93359 v -70.9336 z m 472.25,0 -23.125,23.125 v 70.9336 h -70.93359 l -23.125,23.125 h 117.18359 z"
        id="rect4531"
        transform="scale(0.26458333)"
@@ -86,7 +100,7 @@
      transform="translate(-42.525053,-86.02524)">
     <path
        transform="rotate(-45)"
-       style="opacity:1;fill:#234460;fill-opacity:1;stroke:none;stroke-width:0.36977711;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="opacity:1;fill:url(#floating-background);fill-opacity:1;stroke:none;stroke-width:0.36977711;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        clip-path="url(#clipPath4571)"
        d="m -97.188177,165.98053 53.158029,-53.15802 h 26.541741 l 53.158031,53.15803 v 26.54174 l -53.158029,53.15803 h -26.541743 l -53.158031,-53.15803 z"
        id="rect4559"
@@ -99,7 +113,7 @@
      inkscape:label="Grid"
      transform="translate(-42.525053,-86.02524)">
     <path
-       style="opacity:1;fill:#d9e3ec;fill-opacity:1;stroke:none;stroke-width:0.25432819;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       style="opacity:1;fill:url(#floating-ivory);fill-opacity:1;stroke:none;stroke-width:0.25432819;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
        clip-path="none"
        d="m 63.618029,107.31983 v 82.36035 h 82.763941 v -82.36035 z m 4.712891,4.51032 h 20.953759 v 20.95428 H 68.33092 Z m 26.192199,0 H 115.4774 v 20.95428 H 94.523119 Z m 26.192721,0 h 20.95376 v 20.95428 h -20.95376 z m -52.38492,26.19272 h 20.953759 v 20.95376 H 68.33092 Z m 26.192199,0 H 115.4774 v 20.95376 H 94.523119 Z m 26.192721,0 h 20.95376 v 20.95376 h -20.95376 z m -52.38492,26.1922 h 20.953759 v 20.95427 H 68.33092 Z m 26.192199,0 H 115.4774 v 20.95427 H 94.523119 Z m 26.192721,0 h 20.95376 v 20.95427 h -20.95376 z"
        id="rect4653"

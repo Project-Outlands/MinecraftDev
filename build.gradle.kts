@@ -31,7 +31,7 @@ plugins {
     alias(libs.plugins.idea.ext)
     `mcdev-core`
     `mcdev-parsing`
-    `mcdev-publishing`
+    `outlands-release`
     alias(libs.plugins.sentry) apply (System.getenv("CI") == "true" && System.getenv("NO_SENTRY") != "true")
 }
 
@@ -42,7 +42,7 @@ val testLibs = configurations.create("testLibs") {
     isTransitive = false
 }
 
-group = "com.demonwav.mcdev"
+group = "top.outlands"
 
 val gradleToolingExtensionSourceSet: SourceSet = sourceSets.create("gradle-tooling-extension", Action<SourceSet> {
     configurations.named(compileOnlyConfigurationName) {
@@ -259,7 +259,7 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            recommended()
+            local(intellijPlatform.platformPath.toFile())
         }
     }
 }
@@ -267,6 +267,7 @@ intellijPlatform {
 tasks.patchPluginXml {
     val changelog = project.changelog
     changeNotes = changelog.render(Changelog.OutputType.HTML)
+    untilBuild = sinceBuild.map { "${it.substringBefore('.')}.*" }
 }
 
 // Compile classes to be loaded into the Gradle VM to Java 8
@@ -312,6 +313,14 @@ tasks.prepareTestSandbox {
     }
 }
 
+if (providers.systemProperty("os.name").get().startsWith("Windows", ignoreCase = true)) {
+    (sandboxTestTasks + tasks.prepareTestSandbox).forEach { sandbox ->
+        sandbox.configure {
+            disabledPlugins.add("com.intellij.platform.daemon")
+        }
+    }
+}
+
 val cleanTestSandboxForks = tasks.register("cleanTestSandboxForks", Delete::class) {
     description = "Delete all test fork sandboxes"
     doFirst {
@@ -340,6 +349,11 @@ tasks.test {
     // Outside HttpMockExtension, the plugin's requests go to a closed loopback port and fail with "connection refused"
     // instead of reaching the real services
     systemProperty("mcdev.test.httpMock", "http://127.0.0.1:1")
+
+    val templatesDir = file("templates")
+    inputs.files(fileTree(templatesDir) { exclude(".git") }).withPropertyName("templates")
+    systemProperty("mcdev.test.templates", templatesDir.absolutePath)
+    systemProperty("mcdev.test.templatesFormatVersion", builtinTemplatesFormatVersion)
 
     jvmArgs(
         "-Dsun.io.useCanonCaches=false",

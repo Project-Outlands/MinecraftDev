@@ -26,14 +26,12 @@ import com.intellij.codeInspection.LocalQuickFix
 import com.intellij.collaboration.auth.AccountManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.updateSettings.impl.PluginDownloader
 import com.intellij.psi.PsiClass
 import git4idea.remote.hosting.http.SilentHostedGitHttpAuthDataProviderBase
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
-import java.nio.file.Path
 
 /**
  * All reflective access to IntelliJ internals goes through this object, so that the existence of every member can be
@@ -74,10 +72,6 @@ object McdevReflection {
     @JvmStatic
     val CONSTRUCTOR_MARKDOWN_DOCUMENTATION_COMMENTS_MIGRATION_FIX: Constructor<out LocalQuickFix> =
         CLASS_MARKDOWN_DOCUMENTATION_COMMENTS_MIGRATION_FIX.getDeclaredConstructorEx()
-
-    @JvmStatic
-    val FIELD_PLUGIN_DOWNLOADER_MY_FILE: Field =
-        PluginDownloader::class.java.getDeclaredFieldEx("myFile", Path::class.java)
 
     /**
      * Members from the Git4Idea plugin. Kept in a separate object so that they are only initialized when needed, and a
