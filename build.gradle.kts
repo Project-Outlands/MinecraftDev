@@ -172,6 +172,7 @@ dependencies {
 
     implementation(libs.mixinExtras.expressions) {
         exclude(group = "org.ow2.asm", module = "asm-debug-all")
+        exclude(group = "org.apache.commons", module = "commons-lang3")
     }
     testLibs(libs.mixinExtras.common)
     implementation(libs.jgraphx)
