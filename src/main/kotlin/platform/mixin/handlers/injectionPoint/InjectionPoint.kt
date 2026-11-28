@@ -69,12 +69,19 @@ import org.objectweb.asm.tree.MethodNode
 abstract class InjectionPoint<T : PsiElement> {
     companion object {
         private val COLLECTOR =
-            KeyedExtensionCollector<InjectionPoint<*>, String>("com.demonwav.minecraft-dev.injectionPoint")
+            KeyedExtensionCollector<InjectionPoint<*>, String>("top.outlands.minecraft-dev.injectionPoint")
 
         fun byAtCode(atCode: String): InjectionPoint<*>? {
             return COLLECTOR.findSingle(atCode)
         }
     }
+
+    /**
+     * Whether this injection point has a semantic key (e.g. a member reference) that can be used
+     * to match bytecode results against source elements semantically, rather than purely by line number.
+     * Positional injection points such as HEAD, RETURN, TAIL and CTOR_HEAD have no such key.
+     */
+    open val hasSemanticKey: Boolean get() = true
 
     open fun usesMemberReference() = false
 
@@ -381,7 +388,7 @@ abstract class CollectVisitor<T : PsiElement>(protected val mode: Mode) {
             .map { it.first }
             .zip(numRetained.asSequence().zipWithNext(Int::minus))
             .toMap()
-        return InsnResolutionInfo.Failure(AtResolver.DEFAULT_UNRESOLVED_MESSAGE, filterStats)
+        return InsnResolutionInfo.Failure(AtResolver.defaultUnresolvedMessage, filterStats)
     }
 
     fun addResultFilter(name: String, filter: CollectResultFilter<T>) {

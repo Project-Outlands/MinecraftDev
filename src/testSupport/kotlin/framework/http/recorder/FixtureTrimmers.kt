@@ -117,7 +117,9 @@ class MavenMetadataTrim(
             setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes")
         }.transform(DOMSource(document), StreamResult(out))
         out.write('\n'.code)
-        return out.toByteArray()
+        return out.toString(Charsets.UTF_8)
+            .replace("\r\n", "\n")
+            .toByteArray(Charsets.UTF_8)
     }
 
     @Suppress("HttpUrlsUsage")

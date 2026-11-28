@@ -1,4 +1,4 @@
-<p align="center"><a href="https://mcdev.io/"><img src="https://mcdev.io/assets/icon.svg" height="120" alt="logo"/></a></p>
+<p align="center"><a href="https://mcdev.io/"><img src="src/main/resources/META-INF/pluginIcon.svg?raw=true" height="120" alt="logo"/></a></p>
 
 Minecraft Development for IntelliJ
 ==================================
