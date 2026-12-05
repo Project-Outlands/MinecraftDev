@@ -28,7 +28,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.wm.ToolWindow
-import com.intellij.openapi.wm.ToolWindowAnchor
+import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.platform.ide.progress.withBackgroundProgress
 import com.intellij.ui.content.Content
@@ -46,6 +46,12 @@ import org.objectweb.asm.tree.MethodNode
 private const val TOOL_WINDOW_ID = "MixinExtras Flow Diagram"
 private val FLOW_DIAGRAM_KEY = Key.create<FlowDiagram>("${MEFlowWindowService::class.java.name}.flowDiagram")
 
+class MEFlowWindowToolWindowFactory : ToolWindowFactory {
+    override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
+        toolWindow.setToHideOnEmptyContent(true)
+    }
+}
+
 @Service(Service.Level.PROJECT)
 class MEFlowWindowService(private val project: Project, private val scope: CoroutineScope) {
     fun showDiagram(clazz: ClassNode, method: MethodNode, action: (FlowDiagram) -> Unit) {
@@ -55,16 +61,8 @@ class MEFlowWindowService(private val project: Project, private val scope: Corou
     }
 
     private suspend fun showDiagramImpl(clazz: ClassNode, method: MethodNode, action: (FlowDiagram) -> Unit) {
-        val toolWindowManager = ToolWindowManager.getInstance(project)
-        var toolWindow = toolWindowManager.getToolWindow(TOOL_WINDOW_ID)
-
-        if (toolWindow == null) {
-            toolWindow = toolWindowManager.registerToolWindow(TOOL_WINDOW_ID) {
-                canCloseContent = true
-                anchor = ToolWindowAnchor.RIGHT
-                hideOnEmptyContent = true
-            }
-        }
+        val toolWindow = ToolWindowManager.getInstance(project).getToolWindow(TOOL_WINDOW_ID)
+            ?: error("Tool window is not registered: $TOOL_WINDOW_ID")
 
         val content = chooseContent(toolWindow, clazz, method) ?: return Messages.showErrorDialog(
             project, MCDevBundle(
