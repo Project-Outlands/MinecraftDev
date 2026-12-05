@@ -39,6 +39,7 @@ import com.intellij.codeInsight.lookup.LookupManager
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiField
 import com.intellij.psi.PsiMethod
+import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.TestModeFlags
 import java.nio.file.Files
@@ -683,6 +684,7 @@ class AtReferenceTest : BaseMinecraftTest(PlatformType.MINECRAFT) {
             }
             """.trimIndent(),
         )
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
     }
 
     private fun setNamespace(namespace: AccessTransformerNamespace) {
