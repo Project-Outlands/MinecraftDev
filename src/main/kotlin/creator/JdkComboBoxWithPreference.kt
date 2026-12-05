@@ -42,6 +42,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.ui.dsl.builder.Cell
 import com.intellij.ui.dsl.builder.Row
 import com.intellij.util.SlowOperations
+import com.intellij.util.ThrowableRunnable
 import javax.swing.JComponent
 
 internal class JdkPreferenceData(
@@ -181,9 +182,9 @@ fun Row.jdkComboBoxWithPreference(
     // triggers a SlowOperations violation since the combo renderer does VFS I/O on the EDT.
     // This is entirely platform code we don't own, so allowSlowOperations is the only "solution".
     @Suppress("UnstableApiUsage")
-    SlowOperations.knownIssue("IDEA-364789").use {
+    SlowOperations.allowSlowOperations(ThrowableRunnable {
         ProjectWizardUtil.preselectJdkForNewModule(project, lastUsedSdk, comboBox) { true }
-    }
+    })
 
     val windowChild = context.getUserData(AbstractWizard.KEY)!!.contentPanel
     comboBox.loadSuggestions(windowChild, context.disposable)

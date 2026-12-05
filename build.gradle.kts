@@ -25,6 +25,7 @@ import org.jetbrains.gradle.ext.settings
 import org.jetbrains.gradle.ext.taskTriggers
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
 plugins {
     id(libs.plugins.changelog.get().pluginId)
@@ -257,6 +258,7 @@ intellijPlatform {
     projectName = "Minecraft Development"
 
     pluginVerification {
+        failureLevel = listOf(VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS)
         ides {
             local(intellijPlatform.platformPath.toFile())
         }

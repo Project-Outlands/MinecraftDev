@@ -35,6 +35,7 @@
     <depends optional="true" config-file="mcdev-toml.xml">org.toml.lang</depends>
     <depends optional="true" config-file="mcdev-yaml.xml">org.jetbrains.plugins.yaml</depends>
     <depends optional="true" config-file="mcdev-annotater-git.xml">Git4Idea</depends>
+    <depends optional="true" config-file="mcdev-annotater-github.xml">org.jetbrains.plugins.github</depends>
 
     <id>top.outlands.minecraft-dev</id>
     <name>Minecraft Development</name>
@@ -264,6 +265,11 @@
     </extensions>
 
     <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="MixinExtras Flow Diagram"
+                    anchor="right"
+                    canCloseContents="true"
+                    factoryClass="com.demonwav.mcdev.platform.mixin.expression.gui.MEFlowWindowToolWindowFactory" />
+
         <!-- This is grouped in the following order EXCEPT for localInspections and moduleTypes. All localInspections are grouped at the
              end, but the individual local inspections themselves should also be ordered in this way.
                * No platform
