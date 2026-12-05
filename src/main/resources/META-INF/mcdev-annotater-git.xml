@@ -19,8 +19,6 @@
 -->
 
 <idea-plugin>
-    <depends optional="true" config-file="mcdev-annotater-github.xml">org.jetbrains.plugins.github</depends>
-
     <extensions defaultExtensionNs="com.intellij">
         <applicationService serviceInterface="com.demonwav.mcdev.platform.fabric.annotater.AnnotaterVcs"
                             serviceImplementation="com.demonwav.mcdev.platform.fabric.annotater.git.AnnotaterGitVcs"/>

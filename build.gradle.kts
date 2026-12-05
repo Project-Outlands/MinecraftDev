@@ -25,6 +25,7 @@ import org.jetbrains.gradle.ext.settings
 import org.jetbrains.gradle.ext.taskTriggers
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
 plugins {
     id(libs.plugins.changelog.get().pluginId)
@@ -257,6 +258,7 @@ intellijPlatform {
     projectName = "Minecraft Development"
 
     pluginVerification {
+        failureLevel = listOf(VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS)
         ides {
             local(intellijPlatform.platformPath.toFile())
         }
@@ -433,6 +435,9 @@ val generateLangParser = parser("generateLangParser", "LangParser", "com/demonwa
 val generateMEExpressionLexer = lexer("generateMEExpressionLexer", "MEExpressionLexer", "com/demonwav/mcdev/platform/mixin/expression/gen")
 val generateMEExpressionParser = parser("generateMEExpressionParser", "MEExpressionParser", "com/demonwav/mcdev/platform/mixin/expression/gen")
 
+val generateUnpickLexer = lexer("generateUnpickLexer", "UnpickLexer", "com/demonwav/mcdev/platform/minecraft/unpick/gen")
+val generateUnpickParser = parser("generateUnpickParser", "UnpickParser", "com/demonwav/mcdev/platform/minecraft/unpick/gen")
+
 val generateTranslationTemplateLexer = lexer(
     "generateTranslationTemplateLexer",
     "TranslationTemplateLexer",
@@ -455,6 +460,8 @@ val generate = tasks.register("generate") {
         generateMEExpressionLexer,
         generateMEExpressionParser,
         generateTranslationTemplateLexer,
+        generateUnpickLexer,
+        generateUnpickParser,
     )
 }
 
