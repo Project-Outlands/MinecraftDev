@@ -26,8 +26,7 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Model for ModDevGradle's MCPForge plugin ({@code net.neoforged.moddev.mcpforge}), the MCP-based
- * legacy Forge/Cleanroom toolchain for Minecraft 1.12.2 and other legacy versions.
+ * Model for ModDevGradle's MCPForge and LegacyForge plugins.
  */
 public interface MinecraftModelMDG {
     @Nullable String getMinecraftVersion();
@@ -37,6 +36,13 @@ public interface MinecraftModelMDG {
     @Nullable String getMcpVersion();
 
     @Nullable File getMappingsFile();
+
+    /**
+     * The mapping file format consumed by MinecraftDev, one of {@link MappingsFormat}.
+     */
+    default String getMappingsType() {
+        return MappingsFormat.SRG;
+    }
 
     List<File> getAccessTransformers();
 }

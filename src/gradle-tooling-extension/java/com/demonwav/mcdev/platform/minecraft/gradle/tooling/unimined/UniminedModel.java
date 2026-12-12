@@ -20,6 +20,7 @@
 
 package com.demonwav.mcdev.platform.minecraft.gradle.tooling.unimined;
 
+import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MappingsFormat;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
@@ -55,12 +56,19 @@ public interface UniminedModel {
         File getTinyMappingsFile();
 
         /**
-         * Path to an SRG-format mappings file laid out with named on the left and searge on the
-         * right, matching the {@code mcp-srg.srg} layout StandardSrgParser expects for members.
+         * Path to a Forge-like mappings file normalized to named on the left and searge on the right.
+         * The format is exposed by {@link #getMappingsType()}.
          * Only set for Forge-like patchers.
          */
         @Nullable
         File getSrgMappingFile();
+
+        /**
+         * The mapping file format consumed by MinecraftDev, one of {@link MappingsFormat}.
+         */
+        default String getMappingsType() {
+            return MappingsFormat.SRG;
+        }
 
         List<File> getAccessTransformers();
     }

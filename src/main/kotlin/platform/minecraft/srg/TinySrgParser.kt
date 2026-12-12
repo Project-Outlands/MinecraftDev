@@ -26,6 +26,7 @@ import com.google.common.collect.ImmutableBiMap
 import com.intellij.openapi.util.registry.Registry
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.MissingResourceException
 import net.fabricmc.mappingio.MappedElementKind
 import net.fabricmc.mappingio.MappingReader
 import net.fabricmc.mappingio.MappingVisitor
@@ -33,13 +34,20 @@ import net.fabricmc.mappingio.MappingVisitor
 object TinySrgParser : SrgParser {
     private val commentRegex = Regex("#.+")
 
+    // The registry is not available in plain unit tests; plugin.xml defaults the key to true
+    private fun isNewParserEnabled() = try {
+        Registry.`is`("mcdev.new.tsrg.parser")
+    } catch (e: MissingResourceException) {
+        true
+    }
+
     override fun parseSrg(path: Path): Mappings {
         val classMapBuilder = ImmutableBiMap.builder<String, String>()
         val fieldMapBuilder = ImmutableBiMap.builder<MemberReference, MemberReference>()
         val methodMapBuilder = ImmutableBiMap.builder<MemberReference, MemberReference>()
         val srgNames = hashMapOf<String, String>()
 
-        if (Registry.`is`("mcdev.new.tsrg.parser")) {
+        if (isNewParserEnabled()) {
             newParser(path, classMapBuilder, fieldMapBuilder, methodMapBuilder, srgNames)
         } else {
             oldParser(path, classMapBuilder, fieldMapBuilder, methodMapBuilder, srgNames)
@@ -70,6 +78,10 @@ object TinySrgParser : SrgParser {
             }
 
             if (!cleaned.startsWith('\t')) {
+                // TSRG files may carry a magic header line; it is not a class mapping
+                if (cleaned == "tsrg v1") {
+                    return@forEach
+                }
                 val (mcp, srg) = cleaned.split(' ')
                 val mcpRef = mcp.replace('/', '.')
                 val srgRef = srg.replace('/', '.')
@@ -116,7 +128,11 @@ object TinySrgParser : SrgParser {
             var named: String? = null
 
             override fun visitNamespaces(srcNamespace: String, dstNamespaces: MutableList<String>) {
-                namedNsIndex = dstNamespaces.indexOf("right")
+                // Namespaced (tsrg2) files use explicit names like left/right; plain tsrg v1
+                // carries no names and mapping-io reads it as source/target with a single dst
+                namedNsIndex = dstNamespaces.indexOf("right").takeIf { it >= 0 }
+                    ?: dstNamespaces.indexOf("target").takeIf { it >= 0 }
+                    ?: 0
             }
 
             override fun visitContent(): Boolean {

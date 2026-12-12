@@ -20,6 +20,7 @@
 
 package com.demonwav.mcdev.platform.minecraft.gradle.tooling.unimined;
 
+import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MappingsFormat;
 import com.demonwav.mcdev.platform.minecraft.gradle.tooling.ReflectUtil;
 import org.gradle.api.Project;
 import org.jetbrains.annotations.NotNull;
@@ -49,7 +50,8 @@ public final class UniminedModelBuilderImpl implements ModelBuilderService {
 
     @Override
     public @Nullable Object buildAll(String modelName, Project project) {
-        if (project.getPlugins().findPlugin("xyz.wagyourtail.unimined") == null) {
+        if (project.getPlugins().findPlugin("xyz.wagyourtail.unimined") == null
+                && project.getPlugins().findPlugin("top.outlands.unimined") == null) {
             return null;
         }
 
@@ -109,18 +111,29 @@ public final class UniminedModelBuilderImpl implements ModelBuilderService {
 
             boolean fabricLike = isInstanceOf(patcher, "FabricLikeMinecraftTransformer");
             File tinyFile = null;
-            File srgFile = null;
+            File mappingFile = null;
+            String mappingsType = MappingsFormat.SRG;
             List<File> accessTransformers = Collections.emptyList();
 
             if (fabricLike) {
                 tinyFile = resolveTinyMappings(patcher, localCache);
             } else if (isInstanceOf(patcher, "ForgeLikeMinecraftTransformer")) {
-                srgFile = resolveSrgMappings(patcher, localCache);
+                // Kappa-fork patchers (Outlands, Cleanroom) export TSRG; probe for it first and
+                // fall back to the classic SRG export. Probing by capability rather than patcher
+                // class name keeps this working for future patchers of the same shape.
+                ResolvedMappings mappings = resolveTsrgMappings(patcher, localCache);
+                if (mappings == null) {
+                    mappings = resolveSrgMappings(patcher, localCache);
+                }
+                if (mappings != null) {
+                    mappingFile = mappings.file;
+                    mappingsType = mappings.type;
+                }
                 accessTransformers = resolveAccessTransformers(patcher);
             }
 
             return new UniminedModelImpl.SourceSetEntryImpl(
-                    sourceSetName, version, fabricLike, tinyFile, srgFile, accessTransformers);
+                    sourceSetName, version, fabricLike, tinyFile, mappingFile, mappingsType, accessTransformers);
         } catch (Exception e) {
             return null;
         }
@@ -160,7 +173,7 @@ public final class UniminedModelBuilderImpl implements ModelBuilderService {
      * laid out searge -> named, while StandardSrgParser expects the {@code mcp-srg.srg} layout
      * (named -> searge), so a column-swapped copy is written next to it and returned instead.
      */
-    private @Nullable File resolveSrgMappings(Object forgePatcher, Path localCache) {
+    private @Nullable ResolvedMappings resolveSrgMappings(Object forgePatcher, Path localCache) {
         Path source = localCache.resolve("mappings").resolve("srg2mcp.srg");
         if (!Files.exists(source)) {
             // Trigger unimined's lazy export. Throws when the mappings have no searge namespace
@@ -183,7 +196,7 @@ public final class UniminedModelBuilderImpl implements ModelBuilderService {
                     || Files.getLastModifiedTime(swapped).compareTo(Files.getLastModifiedTime(source)) < 0) {
                 writeSwappedSrg(source, swapped);
             }
-            return swapped.toFile();
+            return new ResolvedMappings(swapped.toFile(), MappingsFormat.SRG);
         } catch (IOException e) {
             return null;
         }
@@ -202,6 +215,75 @@ public final class UniminedModelBuilderImpl implements ModelBuilderService {
             }
         }
         Files.write(target, swapped, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Locates and normalizes the TSRG mappings exported by kappa-fork patchers (Outlands,
+     * Cleanroom). The patcher exports srg -> named, while TinySrgParser expects named -> srg.
+     * Returns null for patchers without a TSRG export, with no side effects.
+     */
+    private @Nullable ResolvedMappings resolveTsrgMappings(Object forgePatcher, Path localCache) {
+        Path source = localCache.resolve("mappings").resolve("srg2mcp.tsrg");
+        if (!Files.exists(source)) {
+            try {
+                Object exported = ReflectUtil.getProperty(forgePatcher, "srgToMCPAsTSRG");
+                if (exported instanceof Path) {
+                    source = (Path) exported;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        if (!Files.exists(source)) {
+            return null;
+        }
+
+        try {
+            Path swapped = source.resolveSibling("mcdev-named2srg.tsrg");
+            if (!Files.exists(swapped)
+                    || Files.getLastModifiedTime(swapped).compareTo(Files.getLastModifiedTime(source)) < 0) {
+                writeSwappedTsrg(source, swapped);
+            }
+            return new ResolvedMappings(swapped.toFile(), MappingsFormat.TSRG);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    static void writeSwappedTsrg(Path source, Path target) throws IOException {
+        Set<String> swapped = new LinkedHashSet<>();
+        for (String line : Files.readAllLines(source, StandardCharsets.UTF_8)) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                swapped.add(line);
+                continue;
+            }
+            // Pass the TSRG magic header through unswapped if the exporter ever emits one
+            if ("tsrg v1".equals(trimmed)) {
+                swapped.add(line);
+                continue;
+            }
+
+            String prefix = line.startsWith("\t") ? "\t" : "";
+            String[] parts = trimmed.split("\\s+");
+            if (parts.length == 2) {
+                swapped.add(prefix + parts[1] + ' ' + parts[0]);
+            } else if (parts.length == 3) {
+                swapped.add(prefix + parts[2] + ' ' + parts[1] + ' ' + parts[0]);
+            } else {
+                swapped.add(line);
+            }
+        }
+        Files.write(target, swapped, StandardCharsets.UTF_8);
+    }
+
+    private static final class ResolvedMappings {
+        private final File file;
+        private final String type;
+
+        private ResolvedMappings(File file, String type) {
+            this.file = file;
+            this.type = type;
+        }
     }
 
     private List<File> resolveAccessTransformers(Object forgePatcher) {

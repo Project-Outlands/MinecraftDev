@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.demonwav.mcdev.platform.minecraft.gradle.tooling.mcpforge;
+package com.demonwav.mcdev.platform.minecraft.gradle.tooling.moddevlegacy;
 
 import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MinecraftModelMDG;
 
@@ -28,25 +28,28 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-final class McpModDevForgeModelImpl implements MinecraftModelMDG, Serializable {
+final class ModDevLegacyModelImpl implements MinecraftModelMDG, Serializable {
 
     private final String minecraftVersion;
     private final String platformVersion;
     private final String mcpVersion;
     private final File mappingsFile;
+    private final String mappingsType;
     private final List<File> accessTransformers;
 
-    McpModDevForgeModelImpl(
+    ModDevLegacyModelImpl(
             String minecraftVersion,
             String platformVersion,
             String mcpVersion,
             File mappingsFile,
+            String mappingsType,
             List<File> accessTransformers
     ) {
         this.minecraftVersion = minecraftVersion;
         this.platformVersion = platformVersion;
         this.mcpVersion = mcpVersion;
         this.mappingsFile = mappingsFile;
+        this.mappingsType = mappingsType;
         this.accessTransformers = accessTransformers;
     }
 
@@ -72,6 +75,11 @@ final class McpModDevForgeModelImpl implements MinecraftModelMDG, Serializable {
     @Nullable
     public File getMappingsFile() {
         return mappingsFile;
+    }
+
+    @Override
+    public String getMappingsType() {
+        return mappingsType;
     }
 
     @Override

@@ -75,7 +75,7 @@ object MinecraftModelMDGHandler : MinecraftModelDataHandler {
             data.minecraftVersion,
             data.mcpVersion,
             data.mappingsFile?.absolutePath,
-            SrgType.SRG,
+            SrgType.fromToolingFormat(data.mappingsType),
             data.platformVersion,
             AccessTransformerNamespace.INTERMEDIARY,
         )

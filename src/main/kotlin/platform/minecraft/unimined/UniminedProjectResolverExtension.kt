@@ -72,20 +72,7 @@ class UniminedProjectResolverExtension : AbstractProjectResolverExtension() {
             )
         }
 
-        val srgFile = entry.srgMappingFile
-        val state = if (srgFile != null) {
-            MinecraftModuleSettings.State(
-                minecraftVersion = entry.minecraftVersion,
-                mappingFile = srgFile.absolutePath,
-                srgType = SrgType.SRG,
-                accessTransformerNamespace = AccessTransformerNamespace.NAMED,
-            )
-        } else {
-            MinecraftModuleSettings.State(
-                minecraftVersion = entry.minecraftVersion,
-                accessTransformerNamespace = AccessTransformerNamespace.NAMED,
-            )
-        }
+        val state = createState(entry)
 
         val ats = entry.accessTransformers
         if (ats.isNotEmpty()) {
@@ -99,5 +86,25 @@ class UniminedProjectResolverExtension : AbstractProjectResolverExtension() {
         }
 
         node.createChild(MinecraftModelData.KEY, MinecraftModelData(moduleData, state, null, ats.takeIf { it.isNotEmpty() }))
+    }
+
+    companion object {
+        internal fun createState(entry: UniminedModel.SourceSetEntry): MinecraftModuleSettings.State {
+            val srgFile = entry.srgMappingFile
+            return if (srgFile != null) {
+                val srgType = SrgType.fromToolingFormat(entry.mappingsType)
+                MinecraftModuleSettings.State(
+                    minecraftVersion = entry.minecraftVersion,
+                    mappingFile = srgFile.absolutePath,
+                    srgType = srgType,
+                    accessTransformerNamespace = AccessTransformerNamespace.NAMED,
+                )
+            } else {
+                MinecraftModuleSettings.State(
+                    minecraftVersion = entry.minecraftVersion,
+                    accessTransformerNamespace = AccessTransformerNamespace.NAMED,
+                )
+            }
+        }
     }
 }

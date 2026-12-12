@@ -20,8 +20,16 @@
 
 package com.demonwav.mcdev.platform.minecraft.srg
 
+import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MappingsFormat
+
 enum class SrgType(val srgParser: SrgParser) {
     SRG(StandardSrgParser),
     TSRG(TinySrgParser),
     ;
+
+    companion object {
+        @JvmStatic
+        fun fromToolingFormat(format: String?): SrgType =
+            if (format.equals(MappingsFormat.TSRG, ignoreCase = true)) TSRG else SRG
+    }
 }

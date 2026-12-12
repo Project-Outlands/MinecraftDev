@@ -21,6 +21,7 @@
 package com.demonwav.mcdev.platform.minecraft.gradle.datahandler
 
 import com.demonwav.mcdev.platform.minecraft.MinecraftModuleSettings.AccessTransformerNamespace
+import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MappingsFormat
 import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MinecraftModelMDG
 import com.demonwav.mcdev.platform.minecraft.srg.SrgType
 import com.demonwav.mcdev.util.MemberReference
@@ -55,6 +56,32 @@ class MinecraftModelMDGHandlerTest {
 
         assertEquals(SrgType.SRG, state.srgType)
         assertEquals(AccessTransformerNamespace.INTERMEDIARY, state.accessTransformerNamespace)
+
+        val mappings = state.srgType!!.srgParser.parseSrg(mappingFile)
+        val namedField = MemberReference("namedField", null, "net.minecraft.Test")
+        val srgField = MemberReference("field_1_value", null, "net.minecraft.Test")
+        assertEquals(srgField, mappings.getIntermediaryField(namedField))
+    }
+
+    @Test
+    fun `MDG LegacyForge uses TSRG mappings`() {
+        val mappingFile = tempDir.resolve("namedToIntermediate.tsrg")
+        Files.writeString(
+            mappingFile,
+            "net/minecraft/Test net/minecraft/Test\n\tnamedField field_1_value\n",
+        )
+        val model = object : MinecraftModelMDG {
+            override fun getMinecraftVersion() = "1.20.1"
+            override fun getPlatformVersion() = "47.3.0"
+            override fun getMcpVersion() = null
+            override fun getMappingsFile() = mappingFile.toFile()
+            override fun getMappingsType() = MappingsFormat.TSRG
+            override fun getAccessTransformers() = emptyList<File>()
+        }
+
+        val state = MinecraftModelMDGHandler.createState(model)
+
+        assertEquals(SrgType.TSRG, state.srgType)
 
         val mappings = state.srgType!!.srgParser.parseSrg(mappingFile)
         val namedField = MemberReference("namedField", null, "net.minecraft.Test")

@@ -18,8 +18,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.demonwav.mcdev.platform.minecraft.gradle.tooling.mcpforge;
+package com.demonwav.mcdev.platform.minecraft.gradle.tooling.moddevlegacy;
 
+import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MappingsFormat;
 import com.demonwav.mcdev.platform.minecraft.gradle.tooling.MinecraftModelMDG;
 import com.demonwav.mcdev.platform.minecraft.gradle.tooling.ReflectUtil;
 
@@ -33,11 +34,12 @@ import org.gradle.api.file.Directory;
 import org.gradle.api.file.FileCollection;
 import org.gradle.api.provider.Provider;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.plugins.gradle.tooling.Message;
 import org.jetbrains.plugins.gradle.tooling.ModelBuilderContext;
 import org.jetbrains.plugins.gradle.tooling.ModelBuilderService;
 
-public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService {
+public final class ModDevLegacyModelBuilderImpl implements ModelBuilderService {
 
     @Override
     public boolean canBuild(String modelName) {
@@ -45,17 +47,21 @@ public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService
     }
 
     @Override
-    public Object buildAll(String modelName, Project project) {
-        if (project.getPlugins().findPlugin("net.neoforged.moddev.mcpforge") == null) {
+    public @Nullable Object buildAll(String modelName, Project project) {
+        // The two plugins are mutually exclusive in practice; legacyForge wins if both are applied
+        boolean legacyForge = project.getPlugins().findPlugin("net.neoforged.moddev.legacyforge") != null;
+        boolean mcpForge = project.getPlugins().findPlugin("net.neoforged.moddev.mcpforge") != null;
+        if (!legacyForge && !mcpForge) {
             return null;
         }
 
-        Object extension = project.getExtensions().findByName("mcpForge");
+        String extensionName = legacyForge ? "legacyForge" : "mcpForge";
+        Object extension = project.getExtensions().findByName(extensionName);
         if (extension == null) {
             return null;
         }
 
-        // createMinecraftArtifacts is only registered once mcpForge.enable {} has run
+        // createMinecraftArtifacts is only registered once enable {} has run
         if (project.getTasks().findByName("createMinecraftArtifacts") == null) {
             return null;
         }
@@ -85,13 +91,20 @@ public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService
         } catch (Exception ignored) {
         }
 
-        File mappingsFile = getMappingsFile(project);
+        String mappingsType = legacyForge ? MappingsFormat.TSRG : MappingsFormat.SRG;
+        File mappingsFile = getMappingsFile(project, legacyForge);
 
-        return new McpModDevForgeModelImpl(
-                minecraftVersion, platformVersion, mcpVersion, mappingsFile, accessTransformers);
+        return new ModDevLegacyModelImpl(
+                minecraftVersion, platformVersion, mcpVersion, mappingsFile, mappingsType, accessTransformers);
     }
 
-    private static File getMappingsFile(Project project) {
+    private static File getMappingsFile(Project project, boolean legacyForge) {
+        String resultName = legacyForge
+                ? "namedToIntermediaryMapping"
+                : "namedToIntermediaryMappingSrg";
+        String fileName = legacyForge
+                ? "namedToIntermediate.tsrg"
+                : "namedToIntermediate.srg";
         try {
             Object createArtifacts = project.getTasks().findByName("createMinecraftArtifacts");
             Object artifacts = ReflectUtil.getProperty(createArtifacts, "additionalResults");
@@ -99,7 +112,7 @@ public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService
                 artifacts = ((Provider<?>) artifacts).getOrNull();
             }
             if (artifacts instanceof Map) {
-                Object mapping = ((Map<?, ?>) artifacts).get("namedToIntermediaryMappingSrg");
+                Object mapping = ((Map<?, ?>) artifacts).get(resultName);
                 if (mapping instanceof File) {
                     return (File) mapping;
                 }
@@ -111,7 +124,7 @@ public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService
         try {
             Directory artifactsDir = project.getLayout().getBuildDirectory().dir("moddev/artifacts").getOrNull();
             if (artifactsDir != null) {
-                return new File(artifactsDir.getAsFile(), "namedToIntermediate.srg");
+                return new File(artifactsDir.getAsFile(), fileName);
             }
         } catch (Exception ignored) {
         }
@@ -144,8 +157,8 @@ public final class McpModDevForgeModelBuilderImpl implements ModelBuilderService
                 .withGroup(this)
                 .withKind(Message.Kind.ERROR)
                 .withGroup("com.demonwav.mcdev")
-                .withTitle("MinecraftDev: MDG MCPForge import error")
-                .withText("Unable to build MinecraftDev MDG MCPForge model for project " + project.getDisplayName())
+                .withTitle("MinecraftDev: ModDevGradle legacy import error")
+                .withText("Unable to build MinecraftDev MDG legacy model for project " + project.getDisplayName())
                 .withException(exception)
                 .reportMessage(project);
     }

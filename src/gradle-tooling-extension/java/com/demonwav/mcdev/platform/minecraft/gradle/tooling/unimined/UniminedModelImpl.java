@@ -45,6 +45,7 @@ final class UniminedModelImpl implements UniminedModel, java.io.Serializable {
         private final boolean fabricLike;
         private final @Nullable File tinyMappingsFile;
         private final @Nullable File srgMappingFile;
+        private final String mappingsType;
         private final List<File> accessTransformers;
 
         SourceSetEntryImpl(
@@ -53,6 +54,7 @@ final class UniminedModelImpl implements UniminedModel, java.io.Serializable {
                 boolean fabricLike,
                 @Nullable File tinyMappingsFile,
                 @Nullable File srgMappingFile,
+                String mappingsType,
                 List<File> accessTransformers
         ) {
             this.sourceSetName = sourceSetName;
@@ -60,6 +62,7 @@ final class UniminedModelImpl implements UniminedModel, java.io.Serializable {
             this.fabricLike = fabricLike;
             this.tinyMappingsFile = tinyMappingsFile;
             this.srgMappingFile = srgMappingFile;
+            this.mappingsType = mappingsType;
             this.accessTransformers = accessTransformers;
         }
 
@@ -86,6 +89,11 @@ final class UniminedModelImpl implements UniminedModel, java.io.Serializable {
         @Override
         public @Nullable File getSrgMappingFile() {
             return srgMappingFile;
+        }
+
+        @Override
+        public String getMappingsType() {
+            return mappingsType;
         }
 
         @Override
