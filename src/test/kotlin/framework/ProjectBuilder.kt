@@ -24,6 +24,7 @@ import com.intellij.openapi.application.runWriteAction
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
+import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.fixtures.JavaCodeInsightTestFixture
 import com.intellij.testFramework.fixtures.TempDirTestFixture
 import com.intellij.testFramework.runInEdtAndWait
@@ -120,5 +121,8 @@ class ProjectBuilder(private val fixture: JavaCodeInsightTestFixture, private va
                 builder()
             }
         }
+        // Creating files above schedules a new round of indexing; without waiting here a
+        // following completeBasic() can run in dumb mode and miss index-backed variants.
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
     }
 }
