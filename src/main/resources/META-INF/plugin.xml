@@ -693,6 +693,7 @@
                              implementationClass="com.demonwav.mcdev.platform.mixin.expression.MEDefinitionFoldingBuilder"/>
 
         <implicitUsageProvider implementation="com.demonwav.mcdev.platform.mixin.insight.MixinImplicitUsageProvider"/>
+        <useScopeEnlarger implementation="com.demonwav.mcdev.platform.mixin.insight.MixinUseScopeEnlarger"/>
         <deadCode implementation="com.demonwav.mcdev.platform.mixin.insight.MixinEntryPoint"/>
 
         <lang.inspectionSuppressor language="JAVA"
@@ -746,6 +747,7 @@
                   fieldName="INSTANCE"/>
         <psi.referenceContributor language="JSON"
                                   implementation="com.demonwav.mcdev.platform.mixin.config.reference.MixinConfigReferenceContributor"/>
+        <referencesSearch implementation="com.demonwav.mcdev.platform.mixin.config.reference.MixinConfigReferenceSearcher"/>
         <lang.importOptimizer language="JSON"
                               implementationClass="com.demonwav.mcdev.platform.mixin.config.MixinConfigImportOptimizer"/>
 

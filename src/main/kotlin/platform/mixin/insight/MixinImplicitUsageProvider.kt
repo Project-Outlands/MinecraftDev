@@ -25,6 +25,7 @@ import com.demonwav.mcdev.platform.mixin.util.MixinConstants.Annotations.SHADOW
 import com.demonwav.mcdev.platform.mixin.util.isMixin
 import com.demonwav.mcdev.platform.mixin.util.isMixinExtrasSugar
 import com.intellij.codeInsight.daemon.ImplicitUsageProvider
+import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiEnumConstant
 import com.intellij.psi.PsiField
@@ -77,8 +78,10 @@ class MixinImplicitUsageProvider : ImplicitUsageProvider {
         return element is PsiMethod && element.hasModifierProperty(PsiModifier.ABSTRACT) && element.hasAnnotation(SHADOW) && element.containingClass?.isEnum == true
     }
 
+    private fun isMixinClass(element: PsiElement) = element is PsiClass && element.isMixin
+
     override fun isImplicitUsage(element: PsiElement) =
-        isParameterInShadow(element) || isHandlerImplicitlyUsed(element) || isMixinAddedEnumConstant(element) || isAbstractShadowInEnum(element)
+        isMixinClass(element) || isParameterInShadow(element) || isHandlerImplicitlyUsed(element) || isMixinAddedEnumConstant(element) || isAbstractShadowInEnum(element)
     override fun isImplicitRead(element: PsiElement) = isShadowField(element)
     override fun isImplicitWrite(element: PsiElement) = isShadowField(element)
 }
